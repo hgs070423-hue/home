@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FORMA GLOBAL | Architectural Furniture for the World</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display, Noto Sans KR, Noto Sans JP, Noto Sans Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+Arabic:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alabaster: '#F7F5F0',
+                        warmBeige: '#EAE4DA',
+                        sand: '#D8CFC2',
+                        charcoal: '#1C1B19',
+                        stoneGray: '#6E6A63',
+                        terracotta: '#B85D3B',
+                        terracottaDark: '#9A4A2C',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans Arabic', 'sans-serif'],
+                        serif: ['Playfair Display', 'Noto Sans KR', 'Noto Sans JP', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Smooth Transitions */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F5F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8CFC2;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B85D3B;
+        }
+
+        /* Glassmorphism Header */
+        .glass-nav {
+            background: rgba(247, 245, 240, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Subtle Reveal Animation */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RTL Support Adjustments */
+        html[dir="rtl"] .rtl-flip {
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body class="bg-alabaster text-charcoal font-sans antialiased selection:bg-terracotta selection:text-white overflow-x-hidden">
+
+    <!-- Toast Notification (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-6 end-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Global Announcement Bar -->
+    <div class="bg-charcoal text-alabaster text-xs py-2.5 px-4 text-center tracking-wider">
+        <span data-i18n="topBanner">Complimentary White-Glove Global Delivery on Orders Over $2,500 • DDP Customs Included</span>
+    </div>
+
+    <!-- Sticky Glassmorphism Navigation -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-sand/60 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-8 h-8 rounded-full bg-charcoal text-alabaster flex items-center justify-center font-serif text-lg tracking-tighter group-hover:bg-terracotta transition-colors">
+                    F
+                </div>
+                <span class="font-serif text-xl sm:text-2xl tracking-widest font-medium uppercase">FORMA <span class="font-light text-stoneGray">GLOBAL</span></span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-charcoal/80">
+                <a href="#collection" class="hover:text-terracotta transition-colors" data-i18n="navCollection">Collection</a>
+                <a href="#craftsmanship" class="hover:text-terracotta transition-colors" data-i18n="navCraft">Global Logistics</a>
+                <a href="#trade" class="hover:text-terracotta transition-colors" data-i18n="navTrade">B2B & Trade</a>
+                <a href="#showrooms" class="hover:text-terracotta transition-colors" data-i18n="navShowrooms">Showrooms</a>
+            </nav>
+
+            <!-- Global Controls: Language, Currency, Unit, Cart -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Dimension Unit Toggle (cm / in) -->
+                <button id="unit-toggle" onclick="toggleUnit()" title="Switch Dimensions (cm / inch)"
+                    class="hidden sm:flex items-center px-2.5 py-1.5 rounded-full border border-sand text-xs font-medium hover:border-charcoal transition-colors bg-white/50">
+                    <span id="unit-label">CM</span>
+                </button>
+
+                <!-- Currency Selector -->
+                <div class="relative">
+                    <select id="currency-select" onchange="changeCurrency(this.value)" aria-label="Select Currency"
+                        class="appearance-none bg-white/60 border border-sand rounded-full py-1.5 ps-3 pe-7 text-xs font-medium text-charcoal focus:outline-none focus:border-terracotta cursor-pointer">
+                        <option value="USD">USD ($)</option>
+                        <option value="KRW" selected>KRW (₩)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="JPY">JPY (¥)</option>
+                    </select>
+                    <svg class="w-3.5 h-3.5 text-stoneGray absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+
+                <!-- Language Selector -->
+                <div class="relative">
+                    <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Select Language"
+                        class="appearance-none bg-white/60 border border-sand rounded-full py-1.5 ps-3 pe-7 text-xs font-medium text-charcoal focus:outline-none focus:border-terracotta cursor-pointer">
+                        <option value="ko" selected>한국어</option>
+                        <option value="en">English</option>
+                        <option value="ja">日本語</option>
+                        <option value="es">Español</option>
+                        <option value="ar">العربية (RTL)</option>
+                    </select>
+                    <svg class="w-3.5 h-3.5 text-stoneGray absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                </div>
+
+                <!-- Cart Trigger -->
+                <button onclick="toggleCart(true)" class="relative p-2.5 rounded-full bg-charcoal text-alabaster hover:bg-terracotta transition-colors" aria-label="Shopping Cart">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    <span id="cart-badge" class="absolute -top-1 -end-1 w-5 h-5 rounded-full bg-terracotta text-white text-[11px] font-semibold flex items-center justify-center border-2 border-alabaster">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-8 pb-16 sm:pt-14 sm:pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Editorial Text Column -->
+                <div class="lg:col-span-5 space-y-6 fade-up">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warmBeige text-xs font-medium tracking-wide text-charcoal">
+                        <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                        <span data-i18n="heroBadge">SHIPPING TO 65+ COUNTRIES WORLDWIDE</span>
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.15] tracking-tight text-charcoal" data-i18n="heroTitle">
+                        Quiet Architecture for Modern Living.
+                    </h1>
+                    <p class="text-stoneGray text-base sm:text-lg leading-relaxed" data-i18n="heroSubtitle">
+                        Handcrafted solid oak and travertine furniture engineered for seamless international delivery, effortless assembly, and timeless global homes.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center gap-4">
+                        <a href="#collection" class="px-7 py-4 rounded-full bg-charcoal text-alabaster text-sm font-medium hover:bg-terracotta transition-all shadow-sm" data-i18n="heroCtaPrimary">
+                            Explore Collection
+                        </a>
+                        <a href="#trade" class="px-7 py-4 rounded-full border border-charcoal/30 text-charcoal text-sm font-medium hover:border-charcoal transition-all" data-i18n="heroCtaSecondary">
+                            Global Trade Program
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Image Showcase -->
+                <div class="lg:col-span-7 fade-up">
+                    <div class="relative rounded-3xl overflow-hidden bg-warmBeige aspect-[4/3] sm:aspect-[16/11] shadow-xl">
+                        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85" 
+                             onerror="this.src='https://placehold.co/1200x800/EAE4DA/1C1B19?text=FORMA+GLOBAL+LIVING'"
+                             alt="Architectural Living Room" 
+                             class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-1000">
+                        <!-- Floating Architectural Spec Card -->
+                        <div class="absolute bottom-4 start-4 sm:bottom-6 sm:start-6 bg-alabaster/95 backdrop-blur-md p-4 rounded-2xl border border-sand/60 max-w-xs shadow-lg">
+                            <p class="text-[11px] uppercase tracking-widest text-terracotta font-semibold" data-i18n="featuredTag">Featured Piece</p>
+                            <p class="font-serif text-base font-medium mt-0.5" data-i18n="featuredName">Sora Modular Lounge Sofa</p>
+                            <p class="text-xs text-stoneGray mt-1" data-i18n="featuredMeta">FSC Certified European Oak • Bouclé</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Trust & Borderless Value Banner -->
+    <section class="border-y border-sand/70 bg-warmBeige/40 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-2xl bg-alabaster border border-sand text-terracotta shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-medium text-sm text-charcoal" data-i18n="trust1Title">Door-to-Door DDP Shipping</h3>
+                        <p class="text-xs text-stoneGray mt-1 leading-relaxed" data-i18n="trust1Desc">All import duties and local taxes pre-calculated with zero surprise fees.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-2xl bg-alabaster border border-sand text-terracotta shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-medium text-sm text-charcoal" data-i18n="trust2Title">FSC® Certified Sustainable Wood</h3>
+                        <p class="text-xs text-stoneGray mt-1 leading-relaxed" data-i18n="trust2Desc">Ethically harvested solid timber compliant with EU & US environmental standards.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-2xl bg-alabaster border border-sand text-terracotta shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-medium text-sm text-charcoal" data-i18n="trust3Title">10-Year Global Warranty</h3>
+                        <p class="text-xs text-stoneGray mt-1 leading-relaxed" data-i18n="trust3Desc">Structural guarantee supported by regional partner artisans across 4 continents.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-2xl bg-alabaster border border-sand text-terracotta shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-medium text-sm text-charcoal" data-i18n="trust4Title">24/7 Multilingual Concierge</h3>
+                        <p class="text-xs text-stoneGray mt-1 leading-relaxed" data-i18n="trust4Desc">Dedicated spatial consultations in English, Korean, Japanese, Spanish & Arabic.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Curated Product Collection with Category Filter & Unit Switcher -->
+    <section id="collection" class="py-20 sm:py-28">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header & Controls -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-xs uppercase tracking-widest text-terracotta font-semibold" data-i18n="colEyebrow">Curated Catalog</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl text-charcoal mt-2" data-i18n="colTitle">Objects of Permanence</h2>
+                </div>
+
+                <!-- Category Filters & Mobile Unit Toggle -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterProducts('all')" data-cat="all" class="cat-btn active px-4 py-2 rounded-full text-xs font-medium bg-charcoal text-alabaster transition-colors" data-i18n="catAll">All Pieces</button>
+                    <button onclick="filterProducts('living')" data-cat="living" class="cat-btn px-4 py-2 rounded-full text-xs font-medium bg-warmBeige/70 text-charcoal hover:bg-warmBeige transition-colors" data-i18n="catLiving">Living</button>
+                    <button onclick="filterProducts('dining')" data-cat="dining" class="cat-btn px-4 py-2 rounded-full text-xs font-medium bg-warmBeige/70 text-charcoal hover:bg-warmBeige transition-colors" data-i18n="catDining">Dining</button>
+                    <button onclick="filterProducts('workspace')" data-cat="workspace" class="cat-btn px-4 py-2 rounded-full text-xs font-medium bg-warmBeige/70 text-charcoal hover:bg-warmBeige transition-colors" data-i18n="catWorkspace">Workspace</button>
+                    <button onclick="filterProducts('lighting')" data-cat="lighting" class="cat-btn px-4 py-2 rounded-full text-xs font-medium bg-warmBeige/70 text-charcoal hover:bg-warmBeige transition-colors" data-i18n="catLighting">Lighting</button>
+                    
+                    <!-- Mobile Unit Switcher -->
+                    <button onclick="toggleUnit()" class="sm:hidden px-3 py-2 rounded-full border border-sand text-xs font-medium bg-white">
+                        <span id="unit-label-mobile">CM / IN</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Products rendered via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Craftsmanship & Global Packaging Engineering Split Section -->
+    <section id="craftsmanship" class="py-20 bg-charcoal text-alabaster">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <div class="rounded-3xl overflow-hidden aspect-[4/3] bg-stoneGray/20">
+                    <img src="https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=1400&q=85" 
+                         onerror="this.src='https://placehold.co/1000x750/2E2C29/F7F5F0?text=Precision+Joinery'"
+                         alt="Precision Wood Joinery" 
+                         class="w-full h-full object-cover">
+                </div>
+                <div class="space-y-6">
+                    <span class="text-xs uppercase tracking-widest text-terracotta font-semibold" data-i18n="craftEyebrow">Engineered for Transit</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl leading-tight" data-i18n="craftTitle">
+                        Traditional Mortise Joinery Meets Global Flat-Pack Precision.
+                    </h2>
+                    <p class="text-alabaster/75 text-sm sm:text-base leading-relaxed" data-i18n="craftDesc">
+                        International furniture shipping often suffers from excessive freight volume and transit damage. Our modular architectural locking system reduces shipping carbon footprint by 42% while allowing tool-free assembly in under 10 minutes anywhere in the world.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6 pt-4 border-t border-alabaster/15">
+                        <div>
+                            <p class="font-serif text-3xl text-terracotta">42%</p>
+                            <p class="text-xs text-alabaster/70 mt-1" data-i18n="stat1">Reduced Sea & Air Freight Volume</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-3xl text-terracotta">0.08%</p>
+                            <p class="text-xs text-alabaster/70 mt-1" data-i18n="stat2">Global Transit Damage Rate</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global B2B / Hospitality & Architects Section -->
+    <section id="trade" class="py-20 sm:py-24 bg-warmBeige/50 border-b border-sand">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <span class="text-xs uppercase tracking-widest text-terracotta font-semibold" data-i18n="tradeEyebrow">Architects, Designers & Hospitality</span>
+            <h2 class="font-serif text-3xl sm:text-4xl text-charcoal" data-i18n="tradeTitle">Global B2B & Commercial Solutions</h2>
+            <p class="text-stoneGray max-w-2xl mx-auto text-sm sm:text-base leading-relaxed" data-i18n="tradeDesc">
+                Furnishing boutique hotels, flagship retail spaces, or residential developments? Access volume trade pricing, custom timber finishes, 3D BIM/CAD assets, and consolidated container logistics.
+            </p>
+            <div class="pt-4">
+                <button onclick="showToast(t('tradeToast'))" class="px-8 py-4 rounded-full bg-charcoal text-alabaster text-sm font-medium hover:bg-terracotta transition-colors" data-i18n="tradeCta">
+                    Request Trade Account & CAD Library
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Minimalist Global Footer -->
+    <footer id="showrooms" class="bg-alabaster pt-16 pb-12 text-charcoal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-sand">
+                <!-- Brand & Newsletter -->
+                <div class="lg:col-span-5 space-y-4">
+                    <span class="font-serif text-2xl tracking-widest font-medium uppercase">FORMA <span class="font-light text-stoneGray">GLOBAL</span></span>
+                    <p class="text-xs text-stoneGray max-w-sm leading-relaxed" data-i18n="footerBio">
+                        Designing timeless architectural furniture crafted for cross-border living. Headquartered in Seoul & Copenhagen.
+                    </p>
+                    <form onsubmit="handleNewsletter(event)" class="flex gap-2 max-w-sm pt-2">
+                        <input type="email" required placeholder="name@domain.com" 
+                            class="flex-1 px-4 py-2.5 rounded-full bg-white border border-sand text-xs focus:outline-none focus:border-charcoal">
+                        <button type="submit" class="px-5 py-2.5 rounded-full bg-charcoal text-alabaster text-xs font-medium hover:bg-terracotta transition-colors" data-i18n="subscribeBtn">
+                            Join
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Global Showrooms -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal" data-i18n="showroomsTitle">Global Flagship Showrooms</h4>
+                    <ul class="space-y-2 text-xs text-stoneGray">
+                        <li><strong class="text-charcoal">SEOUL:</strong> Hannam-daero 42-gil, Yongsan-gu</li>
+                        <li><strong class="text-charcoal">COPENHAGEN:</strong> Bredgade 45, 1260 København</li>
+                        <li><strong class="text-charcoal">NEW YORK:</strong> 148 Mercer St, SoHo, NY</li>
+                        <li><strong class="text-charcoal">TOKYO:</strong> Minami-Aoyama 5-7-21, Minato-ku</li>
+                        <li><strong class="text-charcoal">DUBAI:</strong> Dubai Design District (d3), Building 7</li>
+                    </ul>
+                </div>
+
+                <!-- Client Service -->
+                <div class="lg:col-span-3 space-y-3">
+                    <h4 class="text-xs uppercase tracking-widest font-semibold text-charcoal" data-i18n="supportTitle">Global Client Care</h4>
+                    <ul class="space-y-2 text-xs text-stoneGray">
+                        <li><a href="#craftsmanship" class="hover:text-terracotta" data-i18n="linkShipping">International DDP Shipping</a></li>
+                        <li><a href="#collection" class="hover:text-terracotta" data-i18n="linkCare">Timber & Stone Care Guide</a></li>
+                        <li><a href="#trade" class="hover:text-terracotta" data-i18n="linkWarranty">10-Year Structural Warranty</a></li>
+                        <li><a href="#trade" class="hover:text-terracotta" data-i18n="linkB2B">Hospitality & B2B Inquiries</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stoneGray">
+                <p>© 2026 FORMA GLOBAL Inc. All rights reserved.</p>
+                <div class="flex items-center gap-4">
+                    <span>ISO 14001 Certified</span>
+                    <span>•</span>
+                    <span>FSC® C123456</span>
+                    <span>•</span>
+                    <span>Carbon Neutral Delivery</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Slide-over International Shopping Cart Drawer -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div onclick="toggleCart(false)" class="absolute inset-0 bg-charcoal/40 backdrop-blur-xs transition-opacity"></div>
+        
+        <!-- Drawer Panel -->
+        <div class="absolute inset-y-0 end-0 w-full max-w-md bg-alabaster shadow-2xl flex flex-col justify-between border-s border-sand">
+            <!-- Drawer Header -->
+            <div class="p-6 border-b border-sand flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-xl text-charcoal" data-i18n="cartTitle">Your Selection</h3>
+                    <p class="text-xs text-stoneGray mt-0.5" data-i18n="cartSubtitle">Global DDP Customs & Duties Calculated</p>
+                </div>
+                <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-warmBeige transition-colors" aria-label="Close Cart">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Cart Items Container -->
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Shipping Destination Estimator & Checkout -->
+            <div class="p-6 bg-warmBeige/60 border-t border-sand space-y-4">
+                <!-- Destination Region Selector -->
+                <div>
+                    <label class="block text-xs font-medium text-charcoal mb-1.5" data-i18n="shipRegionLabel">Delivery Destination Region</label>
+                    <select id="shipping-region" onchange="renderCart()" class="w-full px-3.5 py-2 rounded-xl bg-white border border-sand text-xs font-medium focus:outline-none focus:border-charcoal">
+                        <option value="apac">Asia-Pacific (Seoul, Tokyo, Singapore, Sydney)</option>
+                        <option value="na">North America (USA, Canada)</option>
+                        <option value="eu">Europe & UK (EU Member States, UK, Switzerland)</option>
+                        <option value="me">Middle East (UAE, Saudi Arabia, Qatar)</option>
+                    </select>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex justify-between text-stoneGray">
+                        <span data-i18n="subtotalLabel">Subtotal</span>
+                        <span id="cart-subtotal">₩0</span>
+                    </div>
+                    <div class="flex justify-between text-stoneGray">
+                        <span data-i18n="shippingLabel">White-Glove Freight & Customs</span>
+                        <span id="cart-shipping">₩0</span>
+                    </div>
+                    <div class="flex justify-between text-base font-semibold text-charcoal pt-2 border-t border-sand">
+                        <span data-i18n="totalLabel">Estimated Total</span>
+                        <span id="cart-total">₩0</span>
+                    </div>
+                </div>
+
+                <button onclick="handleCheckout()" class="w-full py-3.5 rounded-full bg-charcoal text-alabaster text-sm font-medium hover:bg-terracotta transition-colors shadow-md" data-i18n="checkoutBtn">
+                    Proceed to International Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. GLOBAL CURRENCY & EXCHANGE RATE ENGINE
+        // Base prices stored in USD for precision
+        // ==========================================
+        const currencies = {
+            USD: { symbol: '$', rate: 1, decimals: 0 },
+            KRW: { symbol: '₩', rate: 1380, decimals: 0 },
+            EUR: { symbol: '€', rate: 0.92, decimals: 0 },
+            JPY: { symbol: '¥', rate: 154, decimals: 0 }
+        };
+
+        let currentCurrency = 'KRW';
+        let currentLang = 'ko';
+        let currentUnit = 'cm'; // 'cm' or 'in'
+        let currentCategory = 'all';
+        let cart = [];
+
+        function formatPrice(usdAmount) {
+            const curr = currencies[currentCurrency];
+            const converted = Math.round(usdAmount * curr.rate);
+            return `${curr.symbol}${converted.toLocaleString()}`;
+        }
+
+        // ==========================================
+        // 2. MULTILINGUAL DICTIONARY (KO, EN, JA, ES, AR)
+        // ==========================================
+        const i18n = {
+            ko: {
+                topBanner: "전 세계 $2,500 이상 주문 시 화이트글러브 무료 배송 • 관부가세(DDP) 포함",
+                navCollection: "컬렉션",
+                navCraft: "글로벌 물류",
+                navTrade: "B2B / 공간 디렉팅",
+                navShowrooms: "글로벌 쇼룸",
+                heroBadge: "전 세계 65개국 이상 직배송 지원",
+                heroTitle: "현대 주거 공간을 위한 절제된 건축미.",
+                heroSubtitle: "장인의 손길로 빚은 원목과 천연 트래버틴 가구. 국경을 넘어 어느 도시에서든 손쉽게 조립하고 평생 소장할 수 있도록 설계되었습니다.",
+                heroCtaPrimary: "컬렉션 둘러보기",
+                heroCtaSecondary: "글로벌 B2B 파트너십",
+                featuredTag: "시그니처 피스",
+                featuredName: "소라 모듈러 라운지 소파",
+                featuredMeta: "FSC 인증 유러피안 오크 • 부클레 패브릭",
+                trust1Title: "관부가세 포함(DDP) 도어투도어 배송",
+                trust1Desc: "국가별 수입 관세와 현지 세금이 미리 계산되어 추가 비용이 발생하지 않습니다.",
+                trust2Title: "FSC® 인증 친환경 원목",
+                trust2Desc: "유럽 및 북미 환경 기준을 충족하는 지속 가능한 산림 인증 원목만을 사용합니다.",
+                trust3Title: "10년 글로벌 품질 보증",
+                trust3Desc: "4개 대륙의 현지 파트너 공방 네트워크를 통해 구조적 결함을 10년간 보증합니다.",
+                trust4Title: "24/7 다국어 공간 컨시어지",
+                trust4Desc: "한국어, 영어, 일본어, 스페인어, 아랍어로 전문 인테리어 상담을 지원합니다.",
+                colEyebrow: "큐레이션 카탈로그",
+                colTitle: "시간이 흘러도 변치 않는 오브제",
+                catAll: "전체 보기",
+                catLiving: "리빙",
+                catDining: "다이닝",
+                catWorkspace: "워크스페이스",
+                catLighting: "조명",
+                addToCart: "장바구니 담기",
+                craftEyebrow: "글로벌 운송을 위한 설계",
+                craftTitle: "전통 짜맞춤 기법과 모듈형 엔지니어링의 결합.",
+                craftDesc: "해외 가구 배송의 가장 큰 걸림돌은 과도한 부피와 파손 위험입니다. FORMA의 건축학적 모듈 체결 시스템은 운송 부피를 42% 줄여 탄소 배출을 절감하고, 전 세계 어디서든 공구 없이 10분 만에 완벽하게 조립됩니다.",
+                stat1: "해상·항공 운송 부피 절감",
+                stat2: "글로벌 운송 중 파손율",
+                tradeEyebrow: "건축가, 인테리어 디자이너 & 호스피탈리티",
+                tradeTitle: "글로벌 B2B 및 상업 공간 솔루션",
+                tradeDesc: "부티크 호텔, 플래그십 스토어, 하이엔드 주거 프로젝트를 준비 중이신가요? B2B 전용 단가, 맞춤형 마감, 3D BIM/CAD 데이터 및 컨테이너 통합 물류를 지원합니다.",
+                tradeCta: "B2B 트레이드 계정 및 CAD 라이브러리 신청",
+                tradeToast: "B2B 트레이드 포털 안내서가 준비되었습니다. 담당 컨시어지가 곧 연락드립니다.",
+                footerBio: "국경 없는 현대인의 삶을 위한 건축적 가구를 디자인합니다. 서울과 코펜하겐에 본사를 두고 있습니다.",
+                subscribeBtn: "구독",
+                showroomsTitle: "글로벌 플래그십 쇼룸",
+                supportTitle: "글로벌 고객 지원",
+                linkShipping: "국제 DDP 배송 안내",
+                linkCare: "원목 및 천연석 관리 가이드",
+                linkWarranty: "10년 구조 품질 보증",
+                linkB2B: "호텔 및 상업공간 B2B 문의",
+                cartTitle: "선택한 가구",
+                cartSubtitle: "국가별 관부가세(DDP) 자동 산출 적용",
+                cartEmpty: "장바구니가 비어 있습니다.",
+                shipRegionLabel: "배송 권역 선택",
+                subtotalLabel: "상품 합계",
+                shippingLabel: "화이트글러브 국제 운송 및 통관비",
+                totalLabel: "예상 결제 금액",
+                checkoutBtn: "글로벌 결제 진행하기",
+                addedToast: "장바구니에 추가되었습니다.",
+                checkoutToast: "글로벌 다중 통화 보안 결제 게이트웨이로 연결합니다...",
+                newsletterToast: "뉴스레터 구독이 완료되었습니다. 감사합니다."
+            },
+            en: {
+                topBanner: "Complimentary White-Glove Global Delivery on Orders Over $2,500 • DDP Customs Included",
+                navCollection: "Collection",
+                navCraft: "Global Logistics",
+                navTrade: "B2B & Trade",
+                navShowrooms: "Showrooms",
+                heroBadge: "SHIPPING TO 65+ COUNTRIES WORLDWIDE",
+                heroTitle: "Quiet Architecture for Modern Living.",
+                heroSubtitle: "Handcrafted solid oak and travertine furniture engineered for seamless international delivery, effortless assembly, and timeless global homes.",
+                heroCtaPrimary: "Explore Collection",
+                heroCtaSecondary: "Global Trade Program",
+                featuredTag: "Featured Piece",
+                featuredName: "Sora Modular Lounge Sofa",
+                featuredMeta: "FSC Certified European Oak • Bouclé",
+                trust1Title: "Door-to-Door DDP Shipping",
+                trust1Desc: "All import duties and local taxes pre-calculated with zero surprise fees.",
+                trust2Title: "FSC® Certified Sustainable Wood",
+                trust2Desc: "Ethically harvested solid timber compliant with EU & US environmental standards.",
+                trust3Title: "10-Year Global Warranty",
+                trust3Desc: "Structural guarantee supported by regional partner artisans across 4 continents.",
+                trust4Title: "24/7 Multilingual Concierge",
+                trust4Desc: "Dedicated spatial consultations in English, Korean, Japanese, Spanish & Arabic.",
+                colEyebrow: "Curated Catalog",
+                colTitle: "Objects of Permanence",
+                catAll: "All Pieces",
+                catLiving: "Living",
+                catDining: "Dining",
+                catWorkspace: "Workspace",
+                catLighting: "Lighting",
+                addToCart: "Add to Cart",
+                craftEyebrow: "Engineered for Transit",
+                craftTitle: "Traditional Mortise Joinery Meets Global Flat-Pack Precision.",
+                craftDesc: "International furniture shipping often suffers from excessive freight volume and transit damage. Our modular architectural locking system reduces shipping carbon footprint by 42% while allowing tool-free assembly in under 10 minutes anywhere in the world.",
+                stat1: "Reduced Sea & Air Freight Volume",
+                stat2: "Global Transit Damage Rate",
+                tradeEyebrow: "Architects, Designers & Hospitality",
+                tradeTitle: "Global B2B & Commercial Solutions",
+                tradeDesc: "Furnishing boutique hotels, flagship retail spaces, or residential developments? Access volume trade pricing, custom timber finishes, 3D BIM/CAD assets, and consolidated container logistics.",
+                tradeCta: "Request Trade Account & CAD Library",
+                tradeToast: "Trade Portal dossier requested. Our global B2B desk will reach out shortly.",
+                footerBio: "Designing timeless architectural furniture crafted for cross-border living. Headquartered in Seoul & Copenhagen.",
+                subscribeBtn: "Join",
+                showroomsTitle: "Global Flagship Showrooms",
+                supportTitle: "Global Client Care",
+                linkShipping: "International DDP Shipping",
+                linkCare: "Timber & Stone Care Guide",
+                linkWarranty: "10-Year Structural Warranty",
+                linkB2B: "Hospitality & B2B Inquiries",
+                cartTitle: "Your Selection",
+                cartSubtitle: "Global DDP Customs & Duties Calculated",
+                cartEmpty: "Your selection is currently empty.",
+                shipRegionLabel: "Delivery Destination Region",
+                subtotalLabel: "Subtotal",
+                shippingLabel: "White-Glove Freight & Customs",
+                totalLabel: "Estimated Total",
+                checkoutBtn: "Proceed to International Checkout",
+                addedToast: "Added to your global selection.",
+                checkoutToast: "Connecting to multi-currency encrypted checkout...",
+                newsletterToast: "Welcome to FORMA GLOBAL. You are subscribed."
+            },
+            ja: {
+                topBanner: "$2,500以上のグローバル注文でホワイトグローブ配送無料 • 関税込み(DDP)",
+                navCollection: "コレクション",
+                navCraft: "国際物流技術",
+                navTrade: "法人・B2B取引",
+                navShowrooms: "ショールーム",
+                heroBadge: "世界65カ国以上へダイレクト配送",
+                heroTitle: "現代の暮らしに寄り添う、静謐な建築美。",
+                heroSubtitle: "熟練の職人が手掛ける無垢材とトラバーチンの家具。国境を越えてスムーズに配送でき、工具不要で組み立てられるグローバル設計です。",
+                heroCtaPrimary: "コレクションを見る",
+                heroCtaSecondary: "法人・設計士向けプログラム",
+                featuredTag: "注目アイテム",
+                featuredName: "Sora モジュラーラウンジソファ",
+                featuredMeta: "FSC認証ヨーロピアンオーク • ブークレ生地",
+                trust1Title: "関税込み(DDP)ドアツードア配送",
+                trust1Desc: "輸入関税や現地消費税を事前計算。受け取り時の追加請求はありません。",
+                trust2Title: "FSC®認証サステナブル木材",
+                trust2Desc: "EUおよび米国環境基準を満たす持続可能な森林認証無垢材のみを使用。",
+                trust3Title: "10年間グローバル品質保証",
+                trust3Desc: "4大陸の提携工房ネットワークにより、構造的な品質を10年間保証します。",
+                trust4Title: "24時間多言語コンシェルジュ",
+                trust4Desc: "日本語・英語・韓国語・スペイン語・アラビア語で空間提案をサポート。",
+                colEyebrow: "キュレーションカタログ",
+                colTitle: "時代を超えて愛される造形",
+                catAll: "すべて",
+                catLiving: "リビング",
+                catDining: "ダイニング",
+                catWorkspace: "ワークスペース",
+                catLighting: "照明",
+                addToCart: "カートに追加",
+                craftEyebrow: "国際輸送のための設計",
+                craftTitle: "伝統的な木組み技術とモジュラー設計の融合。",
+                craftDesc: "国際家具輸送の課題である輸送容積と破損リスクを解決。独自の建築的ロック機構により輸送容積を42%削減し、世界中どこでも10分以内で組み立て可能です。",
+                stat1: "海上・航空輸送容積の削減",
+                stat2: "国際輸送時の破損率",
+                tradeEyebrow: "建築家・インテリアデザイナー・ホテル事業者様へ",
+                tradeTitle: "グローバルB2B・商業空間ソリューション",
+                tradeDesc: "ブティックホテルや旗艦店の空間設計に。法人特別価格、特注仕上げ、3D BIM/CADデータ、コンテナ一括輸送をご提供します。",
+                tradeCta: "法人アカウント・CADデータを申請",
+                tradeToast: "B2Bトレード資料をリクエストしました。担当者よりご連絡いたします。",
+                footerBio: "国境を越えるライフスタイルのための建築的家具をデザイン。ソウルとコペンハーゲンを拠点に展開。",
+                subscribeBtn: "登録",
+                showroomsTitle: "グローバル旗艦店",
+                supportTitle: "カスタマーケア",
+                linkShipping: "国際DDP配送について",
+                linkCare: "木材・天然石のお手入れ",
+                linkWarranty: "10年間構造保証",
+                linkB2B: "法人・コントラクトのお問い合わせ",
+                cartTitle: "ショッピングカート",
+                cartSubtitle: "国際関税(DDP)自動計算済み",
+                cartEmpty: "カートに商品は入っていません。",
+                shipRegionLabel: "配送先地域を選択",
+                subtotalLabel: "小計",
+                shippingLabel: "国際配送・通関手数料",
+                totalLabel: "合計金額（税込）",
+                checkoutBtn: "国際決済へ進む",
+                addedToast: "カートに追加しました。",
+                checkoutToast: "多通貨対応セキュア決済画面へ移動します...",
+                newsletterToast: "ニュースレターへのご登録ありがとうございます。"
+            },
+            es: {
+                topBanner: "Envío Global White-Glove Gratuito en Pedidos Superiores a $2,500 • Aduanas DDP Incluidas",
+                navCollection: "Colección",
+                navCraft: "Logística Global",
+                navTrade: "B2B y Arquitectos",
+                navShowrooms: "Showrooms",
+                heroBadge: "ENVÍOS A MÁS DE 65 PAÍSES",
+                heroTitle: "Arquitectura Silenciosa para la Vida Moderna.",
+                heroSubtitle: "Muebles artesanales de roble macizo y travertino diseñados para envíos internacionales sin complicaciones y un ensamblaje impecable.",
+                heroCtaPrimary: "Explorar Colección",
+                heroCtaSecondary: "Programa Comercial B2B",
+                featuredTag: "Pieza Destacada",
+                featuredName: "Sofá Modular Sora Lounge",
+                featuredMeta: "Roble Europeo Certificado FSC • Bouclé",
+                trust1Title: "Envío Puerta a Puerta DDP",
+                trust1Desc: "Aranceles e impuestos locales precalculados sin cargos sorpresa.",
+                trust2Title: "Madera Sostenible Certificada FSC®",
+                trust2Desc: "Madera maciza obtenida éticamente bajo normativas ambientales de la UE y EE. UU.",
+                trust3Title: "Garantía Global de 10 Años",
+                trust3Desc: "Respaldo estructural mediante talleres asociados en 4 continentes.",
+                trust4Title: "Conserjería Multilingüe 24/7",
+                trust4Desc: "Asesoramiento espacial en Español, Inglés, Coreano, Japonés y Árabe.",
+                colEyebrow: "Catálogo Curado",
+                colTitle: "Objetos de Permanencia",
+                catAll: "Todo",
+                catLiving: "Salón",
+                catDining: "Comedor",
+                catWorkspace: "Estudio",
+                catLighting: "Iluminación",
+                addToCart: "Añadir al Carrito",
+                craftEyebrow: "Ingeniería para el Tránsito",
+                craftTitle: "Ensamblaje Tradicional y Precisión Modular Global.",
+                craftDesc: "Nuestro sistema de bloqueo arquitectónico reduce el volumen de carga en un 42%, disminuyendo la huella de carbono y permitiendo el montaje sin herramientas en menos de 10 minutos.",
+                stat1: "Reducción de Volumen de Carga",
+                stat2: "Tasa de Daños en Tránsito",
+                tradeEyebrow: "Arquitectos, Diseñadores y Hostelería",
+                tradeTitle: "Soluciones Comerciales y B2B Globales",
+                tradeDesc: "Acceda a tarifas profesionales, acabados personalizados, archivos 3D BIM/CAD y logística consolidada para proyectos internacionales.",
+                tradeCta: "Solicitar Cuenta Profesional y Biblioteca CAD",
+                tradeToast: "Solicitud B2B recibida. Nuestro equipo internacional le contactará pronto.",
+                footerBio: "Diseñando muebles arquitectónicos atemporales para hogares sin fronteras. Con sede en Seúl y Copenhague.",
+                subscribeBtn: "Unirse",
+                showroomsTitle: "Showrooms Internacionales",
+                supportTitle: "Atención al Cliente Global",
+                linkShipping: "Envío Internacional DDP",
+                linkCare: "Guía de Cuidado de Madera y Piedra",
+                linkWarranty: "Garantía Estructural de 10 Años",
+                linkB2B: "Consultas B2B y Hostelería",
+                cartTitle: "Tu Selección",
+                cartSubtitle: "Aduanas e Impuestos DDP Calculados",
+                cartEmpty: "Tu carrito está vacío actualmente.",
+                shipRegionLabel: "Región de Destino",
+                subtotalLabel: "Subtotal",
+                shippingLabel: "Transporte Internacional y Aduanas",
+                totalLabel: "Total Estimado",
+                checkoutBtn: "Proceder al Pago Internacional",
+                addedToast: "Añadido a tu selección global.",
+                checkoutToast: "Conectando con la pasarela de pago multidivisa...",
+                newsletterToast: "Gracias por suscribirte a FORMA GLOBAL."
+            },
+            ar: {
+                topBanner: "شحن عالمي مجاني للطلبات فوق 2,500 دولار • شامل الرسوم الجمركية والضرائب (DDP)",
+                navCollection: "المجموعات",
+                navCraft: "اللوجستيات العالمية",
+                navTrade: "الأعمال والمصممين",
+                navShowrooms: "صالات العرض",
+                heroBadge: "نشحن إلى أكثر من 65 دولة حول العالم",
+                heroTitle: "عمارة هادئة لأسلوب حياة عصري.",
+                heroSubtitle: "أثاث مصنوع يدوياً من خشب البلوط الصلب وحجر الترافرتين، مصمم خصيصاً للشحن الدولي السلس وسهولة التركيب في أي مكان.",
+                heroCtaPrimary: "استكشف المجموعة",
+                heroCtaSecondary: "برنامج الشركاء التجاريين",
+                featuredTag: "قطعة مميزة",
+                featuredName: "أريكة سورا المعيارية",
+                featuredMeta: "خشب بلوط أوروبي معتمد • قماش بوكلية",
+                trust1Title: "شحن من الباب إلى الباب (DDP)",
+                trust1Desc: "يتم احتساب جميع الرسوم الجمركية والضرائب مسبقاً دون أي رسوم خفية.",
+                trust2Title: "خشب مستدام معتمد من FSC®",
+                trust2Desc: "أخشاب صلبة مستخرجة بشكل أخلاقي ومتوافقة مع المعايير البيئية العالمية.",
+                trust3Title: "ضمان عالمي لمدة 10 سنوات",
+                trust3Desc: "ضمان هيكلي مدعوم بشبكة حرفيين معتمدين في 4 قارات.",
+                trust4Title: "خدمة عملاء متعددة اللغات 24/7",
+                trust4Desc: "استشارات تصميم داخلي باللغات العربية، الإنجليزية، الكورية، اليابانية والإسبانية.",
+                colEyebrow: "كتالوج مختار",
+                colTitle: "قطع فنية تدوم طويلاً",
+                catAll: "الكل",
+                catLiving: "غرف المعيشة",
+                catDining: "غرف الطعام",
+                catWorkspace: "مساحات العمل",
+                catLighting: "الإضاءة",
+                addToCart: "أضف إلى السلة",
+                craftEyebrow: "هندسة مصممة للشحن العالمي",
+                craftTitle: "التعشيق الخشبي التقليدي يلتقي بالدقة المعيارية الحديثة.",
+                craftDesc: "يقلل نظام القفل المعماري المبتكر لدينا من حجم الشحن بنسبة 42%، مما يتيح التركيب بدون أدوات في أقل من 10 دقائق في أي مكان في العالم.",
+                stat1: "انخفاض حجم الشحن البحري والجوي",
+                stat2: "معدل التلف أثناء النقل العالمي",
+                tradeEyebrow: "المهندسون المعماريون والمصممون والفنادق",
+                tradeTitle: "حلول الأعمال والمشاريع التجارية العالمية",
+                tradeDesc: "هل تقوم بتأثيث فندق بوتيكي أو مشروع سكني؟ احصل على أسعار تجارية خاصة وملفات 3D BIM/CAD وخدمات شحن متكاملة.",
+                tradeCta: "اطلب حساباً تجارياً ومكتبة CAD",
+                tradeToast: "تم استلام طلب الحساب التجاري. سيتواصل معك فريقنا قريباً.",
+                footerBio: "نصمم أثاثاً معمارياً خالداً لحياة بلا حدود. مقرنا الرئيسي في سيول وكوبنهاغن.",
+                subscribeBtn: "اشتراك",
+                showroomsTitle: "صالات العرض العالمية",
+                supportTitle: "رعاية العملاء العالمية",
+                linkShipping: "الشحن الدولي المسبق الجمارك",
+                linkCare: "دليل العناية بالخشب والحجر",
+                linkWarranty: "ضمان هيكلي لمدة 10 سنوات",
+                linkB2B: "استفسارات المشاريع والفنادق",
+                cartTitle: "اختياراتك",
+                cartSubtitle: "شامل الرسوم الجمركية والضرائب",
+                cartEmpty: "سلة التسوق فارغة حالياً.",
+                shipRegionLabel: "اختر منطقة التوصيل",
+                subtotalLabel: "المجموع الفرعي",
+                shippingLabel: "الشحن الدولي والتخليص الجمركي",
+                totalLabel: "الإجمالي التقديري",
+                checkoutBtn: "المتابعة إلى الدفع الدولي",
+                addedToast: "تمت الإضافة إلى سلة التسوق.",
+                checkoutToast: "جاري الانتقال إلى بوابة الدفع الآمنة متعددة العملات...",
+                newsletterToast: "شكراً لاشتراكك في نشرة FORMA GLOBAL."
+            }
+        };
+
+        function t(key) {
+            return (i18n[currentLang] && i18n[currentLang][key]) || i18n['en'][key] || key;
+        }
+
+        // ==========================================
+        // 3. MULTILINGUAL PRODUCT CATALOG DATA
+        // ==========================================
+        const products = [
+            {
+                id: 1,
+                category: 'living',
+                priceUSD: 2450,
+                dimCm: 'W 240 × D 98 × H 74 cm',
+                dimIn: 'W 94.5" × D 38.6" × H 29.1"',
+                image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85',
+                names: {
+                    ko: '소라 모듈러 3인 소파',
+                    en: 'Sora Modular 3-Seater Sofa',
+                    ja: 'Sora モジュラー3人掛けソファ',
+                    es: 'Sofá Modular Sora de 3 Plazas',
+                    ar: 'أريكة سورا المعيارية لـ 3 مقاعد'
+                },
+                materials: {
+                    ko: 'FSC 화이트 오크 • 벨기에산 부클레',
+                    en: 'FSC White Oak • Belgian Bouclé',
+                    ja: 'FSCホワイトオーク • ベルギー製ブークレ',
+                    es: 'Roble Blanco FSC • Bouclé Belga',
+                    ar: 'بلوط أبيض معتمد • قماش بوكلية بلجيكي'
+                }
+            },
+            {
+                id: 2,
+                category: 'dining',
+                priceUSD: 1890,
+                dimCm: 'W 210 × D 95 × H 75 cm',
+                dimIn: 'W 82.7" × D 37.4" × H 29.5"',
+                image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=900&q=85',
+                names: {
+                    ko: '모노리스 트래버틴 다이닝 테이블',
+                    en: 'Monolith Travertine Dining Table',
+                    ja: 'Monolith トラバーチンダイニングテーブル',
+                    es: 'Mesa de Comedor Monolith Travertino',
+                    ar: 'طاولة طعام مونوليث من الترافرتين'
+                },
+                materials: {
+                    ko: '이탈리아산 로만 트래버틴 • 애쉬 원목',
+                    en: 'Italian Roman Travertine • Solid Ash',
+                    ja: 'イタリア産トラバーチン • アッシュ無垢材',
+                    es: 'Travertino Romano • Fresno Macizo',
+                    ar: 'حجر ترافرتين إيطالي • خشب الدردار الصلب'
+                }
+            },
+            {
+                id: 3,
+                category: 'living',
+                priceUSD: 890,
+                dimCm: 'W 76 × D 82 × H 71 cm',
+                dimIn: 'W 29.9" × D 32.3" × H 28.0"',
+                image: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=900&q=85',
+                names: {
+                    ko: '아르코 캔틸레버 라운지 체어',
+                    en: 'Arco Cantilever Lounge Chair',
+                    ja: 'Arco カンチレバーラウンジチェア',
+                    es: 'Sillón Voladizo Arco Lounge',
+                    ar: 'كرسي استرخاء أركو الكابولي'
+                },
+                materials: {
+                    ko: '아메리칸 월넛 • 풀그레인 새들 가죽',
+                    en: 'American Walnut • Full-Grain Leather',
+                    ja: 'アメリカンウォールナット • 本革レザー',
+                    es: 'Nogal Americano • Cuero Natural',
+                    ar: 'جوز أمريكي • جلد طبيعي محبب بالكامل'
+                }
+            },
+            {
+                id: 4,
+                category: 'workspace',
+                priceUSD: 1420,
+                dimCm: 'W 160 × D 75 × H 74 cm',
+                dimIn: 'W 63.0" × D 29.5" × H 29.1"',
+                image: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=900&q=85',
+                names: {
+                    ko: '아틀리에 아키텍트 데스크',
+                    en: 'Atelier Architect Desk',
+                    ja: 'Atelier アーキテクトデスク',
+                    es: 'Escritorio Arquitectónico Atelier',
+                    ar: 'مكتب أتيليه المعماري'
+                },
+                materials: {
+                    ko: '스모크드 오크 • 숨김형 케이블 트레이',
+                    en: 'Smoked Oak • Concealed Cable Tray',
+                    ja: 'スモークオーク • 配線収納トレイ内蔵',
+                    es: 'Roble Ahumado • Gestión de Cables',
+                    ar: 'بلوط مدخن • نظام إخفاء الكابلات'
+                }
+            },
+            {
+                id: 5,
+                category: 'lighting',
+                priceUSD: 460,
+                dimCm: 'Ø 42 × H 54 cm',
+                dimIn: 'Ø 16.5" × H 21.3"',
+                image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85',
+                names: {
+                    ko: '루멘 알라바스터 테이블 램프',
+                    en: 'Lumen Alabaster Table Lamp',
+                    ja: 'Lumen アラバスターテーブルランプ',
+                    es: 'Lámpara de Mesa Lumen Alabastro',
+                    ar: 'مصباح طاولة لومن من المرمر'
+                },
+                materials: {
+                    ko: '스페인산 천연 알라바스터 • 브러시드 황동',
+                    en: 'Spanish Alabaster • Brushed Brass',
+                    ja: 'スペイン産アラバスター • 真鍮仕上げ',
+                    es: 'Alabastro Español • Latón Cepillado',
+                    ar: 'مرمر إسباني طبيعي • نحاس مصقول'
+                }
+            },
+            {
+                id: 6,
+                category: 'dining',
+                priceUSD: 520,
+                dimCm: 'W 54 × D 52 × H 78 cm',
+                dimIn: 'W 21.3" × D 20.5" × H 30.7"',
+                image: 'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=900&q=85',
+                names: {
+                    ko: '노르드 스컬프처 다이닝 체어',
+                    en: 'Nord Sculpted Dining Chair',
+                    ja: 'Nord スカルプテッドダイニングチェア',
+                    es: 'Silla de Comedor Esculpida Nord',
+                    ar: 'كرسي طعام نورد المنحوت'
+                },
+                materials: {
+                    ko: '스팀 벤딩 애쉬 원목 • 천연 페이퍼 코드',
+                    en: 'Steam-Bent Ash • Danish Paper Cord',
+                    ja: '曲木アッシュ無垢材 • ペーパーコード',
+                    es: 'Fresno Curvado • Cuerda de Papel Danesa',
+                    ar: 'خشب الدردار المنحني • حبل ورقي دنماركي'
+                }
+            }
+        ];
+
+        // ==========================================
+        // 4. RENDER PRODUCTS & INTERACTIVE CONTROLS
+        // ==========================================
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const filtered = currentCategory === 'all' 
+                ? products 
+                : products.filter(p => p.category === currentCategory);
+
+            grid.innerHTML = filtered.map(product => {
+                const name = product.names[currentLang] || product.names['en'];
+                const material = product.materials[currentLang] || product.materials['en'];
+                const dimension = currentUnit === 'cm' ? product.dimCm : product.dimIn;
+                const price = formatPrice(product.priceUSD);
+
+                return `
+                <article class="group bg-white rounded-3xl border border-sand/60 overflow-hidden flex flex-col justify-between hover:shadow-xl hover:border-sand transition-all duration-500">
+                    <div>
+                        <div class="relative aspect-[4/3] bg-warmBeige overflow-hidden">
+                            <img src="${product.image}" 
+                                 onerror="this.src='https://placehold.co/800x600/EAE4DA/1C1B19?text=FORMA+GLOBAL'"
+                                 alt="${name}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <span class="absolute top-3.5 end-3.5 px-3 py-1 rounded-full bg-alabaster/90 backdrop-blur-xs text-[11px] font-medium text-charcoal border border-sand/50">
+                                ${dimension}
+                            </span>
+                        </div>
+                        <div class="p-6 pb-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="font-serif text-lg text-charcoal font-medium leading-snug">${name}</h3>
+                                <span class="font-semibold text-base text-charcoal shrink-0">${price}</span>
+                            </div>
+                            <p class="text-xs text-stoneGray mt-1.5">${material}</p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-2">
+                        <button onclick="addToCart(${product.id})" 
+                            class="w-full py-3 rounded-full border border-charcoal text-charcoal text-xs font-medium hover:bg-charcoal hover:text-alabaster transition-colors flex items-center justify-center gap-2">
+                            <span>+</span>
+                            <span>${t('addToCart')}</span>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function filterProducts(category) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.classList.remove('bg-warmBeige/70', 'text-charcoal');
+                    btn.classList.add('bg-charcoal', 'text-alabaster');
+                } else {
+                    btn.classList.remove('bg-charcoal', 'text-alabaster');
+                    btn.classList.add('bg-warmBeige/70', 'text-charcoal');
+                }
+            });
+            renderProducts();
+        }
+
+        function toggleUnit() {
+            currentUnit = currentUnit === 'cm' ? 'in' : 'cm';
+            document.getElementById('unit-label').textContent = currentUnit.toUpperCase();
+            renderProducts();
+        }
+
+        function changeCurrency(currencyCode) {
+            currentCurrency = currencyCode;
+            renderProducts();
+            renderCart();
+        }
+
+        function changeLanguage(langCode) {
+            currentLang = langCode;
+            const htmlEl = document.documentElement;
+            htmlEl.setAttribute('lang', langCode);
+            
+            // Automatic RTL Layout Switch for Arabic
+            if (langCode === 'ar') {
+                htmlEl.setAttribute('dir', 'rtl');
+            } else {
+                htmlEl.setAttribute('dir', 'ltr');
+            }
+
+            // Update all static data-i18n elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[langCode] && i18n[langCode][key]) {
+                    el.textContent = i18n[langCode][key];
+                }
+            });
+
+            renderProducts();
+            renderCart();
+        }
+
+        // ==========================================
+        // 5. INTERNATIONAL CART & DDP SHIPPING ESTIMATOR
+        // ==========================================
+        function toggleCart(open) {
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                drawer.classList.remove('hidden');
+                renderCart();
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        function addToCart(productId) {
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: productId, qty: 1 });
+            }
+            updateCartBadge();
+            renderCart();
+            showToast(t('addedToast'));
+        }
+
+        function updateQty(productId, delta) {
+            const index = cart.findIndex(item => item.id === productId);
+            if (index === -1) return;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartBadge();
+            renderCart();
+        }
+
+        function updateCartBadge() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').textContent = count;
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-stoneGray py-12">
+                    <p class="text-sm">${t('cartEmpty')}</p>
+                </div>`;
+                document.getElementById('cart-subtotal').textContent = formatPrice(0);
+                document.getElementById('cart-shipping').textContent = formatPrice(0);
+                document.getElementById('cart-total').textContent = formatPrice(0);
+                return;
+            }
+
+            let subtotalUSD = 0;
+
+            container.innerHTML = cart.map(item => {
+                const product = products.find(p => p.id === item.id);
+                const name = product.names[currentLang] || product.names['en'];
+                subtotalUSD += product.priceUSD * item.qty;
+
+                return `
+                <div class="flex gap-4 bg-white p-3.5 rounded-2xl border border-sand/60">
+                    <img src="${product.image}" alt="${name}" class="w-20 h-20 rounded-xl object-cover bg-warmBeige shrink-0">
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-serif text-sm font-medium text-charcoal leading-tight">${name}</h4>
+                            <p class="text-xs font-semibold text-terracotta mt-1">${formatPrice(product.priceUSD)}</p>
+                        </div>
+                        <div class="flex items-center gap-3 mt-2">
+                            <button onclick="updateQty(${product.id}, -1)" class="w-6 h-6 rounded-full border border-sand flex items-center justify-center text-xs hover:bg-warmBeige">-</button>
+                            <span class="text-xs font-medium">${item.qty}</span>
+                            <button onclick="updateQty(${product.id}, 1)" class="w-6 h-6 rounded-full border border-sand flex items-center justify-center text-xs hover:bg-warmBeige">+</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Calculate Regional White-Glove DDP Freight (Free over $2,500 USD)
+            const region = document.getElementById('shipping-region').value;
+            const regionRates = { apac: 180, na: 290, eu: 310, me: 340 };
+            const shippingUSD = subtotalUSD >= 2500 ? 0 : regionRates[region];
+            const totalUSD = subtotalUSD + shippingUSD;
+
+            document.getElementById('cart-subtotal').textContent = formatPrice(subtotalUSD);
+            document.getElementById('cart-shipping').textContent = shippingUSD === 0 ? 'FREE (DDP)' : formatPrice(shippingUSD);
+            document.getElementById('cart-total').textContent = formatPrice(totalUSD);
+        }
+
+        function handleCheckout() {
+            if (cart.length === 0) return;
+            showToast(t('checkoutToast'));
+        }
+
+        function handleNewsletter(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast(t('newsletterToast'));
+        }
+
+        // Custom Non-blocking Toast Notification
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-charcoal text-alabaster text-xs px-5 py-3.5 rounded-full shadow-xl border border-stoneGray/30 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==========================================
+        // 6. INITIALIZATION & SCROLL ANIMATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            changeLanguage('ko');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
